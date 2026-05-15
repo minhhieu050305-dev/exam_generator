@@ -1,0 +1,27 @@
+# Demo course — small enough to debug end-to-end, large enough to exercise
+# every code path (weighted sampling, MCQ + SHORT, replay + rephrase).
+# Copy this file as the starting template for your own course.
+
+course_name: "Demo Deep Learning Mini-Exam"   # shown in CLI headers / web title
+total_marks: 25                                # sum of all section marks (validated)
+duration_minutes: 30                           # informational only
+
+# Every paper is built from these sections in order.
+# `name` MUST be one of: MCQ, SHORT, PROGRAMMING — the question schema
+# behaves differently for each.
+sections:
+  - name: MCQ
+    count: 5                       # how many MCQs to sample per paper
+    marks_per_question: 4          # uniform marks; 5 x 4 = 20
+  - name: SHORT
+    count: 1                       # one short-answer question
+    marks_per_question: 5          # int = uniform; could be a list e.g. [3, 2]
+
+# Topics are sampled with weight = HIGH:3, MED:2, LOW:1.
+# Within a topic, bank entries marked priority="high" get a 2x bias.
+topics:
+  - {id: 1, name: "Foundations",                priority: high}  # high|med|low — controls sampling weight
+  - {id: 2, name: "Convolutional networks",     priority: high}
+  - {id: 3, name: "Sequence models",            priority: med}
+  - {id: 4, name: "Training and optimization",  priority: med}
+  - {id: 5, name: "Evaluation and generalisation", priority: low}

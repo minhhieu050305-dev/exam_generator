@@ -1,0 +1,33 @@
+# Default exam configuration used when the user uploads content
+# (PDF / Word / question_bank.json) WITHOUT an exam_config.yaml of their own.
+#
+# Tuned to the Deep Learning final-exam shape:
+#   MCQ         18 questions, choose ONE answer      72 marks, ~55 min
+#   SHORT        6 conceptual explanations           28 marks, ~30 min
+#   PROGRAMMING  1 PyTorch/code bug question          20 marks, ~25 min
+#   REVIEW       no questions / no marks             ~10 min buffer
+#
+# Marks reconcile: 18 * 4 + (5+5+5+5+4+4) + 20 = 120 total marks.
+#
+# course_name and topics are PLACEHOLDERS. The materialiser overwrites them
+# with values derived from the uploaded filenames / content. Marks and section
+# shape are kept as-is unless the user uploads their own exam_config.yaml or
+# there is too little source material to support the full 25-question paper.
+
+course_name: "Generated Exam"
+total_marks: 120
+duration_minutes: 120
+
+sections:
+  - name: MCQ
+    count: 18
+    marks_per_question: 4
+  - name: SHORT
+    count: 6
+    marks_per_question: [5, 5, 5, 5, 4, 4]
+  - name: PROGRAMMING
+    count: 1
+    marks_per_question: 20
+
+topics:
+  - {id: 1, name: "General", priority: high}

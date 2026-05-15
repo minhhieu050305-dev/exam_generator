@@ -1,0 +1,50 @@
+# OpenAI-only routing profile for local web/CLI testing.
+#
+# Usage:
+#   1. Put OPENAI_API_KEY in your private .env file.
+#   2. Set LLM_PROFILE_PATH=llm_profile_openai.yaml in that same .env file.
+#   3. Restart uvicorn.
+#
+# This file contains no secrets. Change the model names here if your OpenAI
+# account has a different preferred model.
+
+defaults:
+  primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.3}
+  fallback: null
+
+profiles:
+  mcq_rephrase:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.5}
+    fallback: null
+
+  mcq_synthesise:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.7}
+    fallback: null
+
+  short_rephrase:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.4}
+    fallback: null
+
+  short_synthesise:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.6}
+    fallback: null
+
+  programming_bug:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.4}
+    fallback: null
+
+  rubric_build:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.0}
+    fallback: null
+
+  verify_mcq:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.0}
+    fallback: null
+
+  short_grade:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.0}
+    fallback: null
+
+  programming_grade:
+    primary:  {provider: openai, model: gpt-4o-mini, temperature: 0.0}
+    fallback: null

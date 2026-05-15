@@ -1,0 +1,27 @@
+# Sample course: Algorithms & Data Structures.
+# Mirrors the shape of examples/demo/exam_config.yaml — see that file for an
+# annotated walkthrough of each field. Total marks: 5 * 4 + 1 * 5 = 25.
+
+course_name: "Algorithms and Data Structures"
+total_marks: 50
+duration_minutes: 60
+
+sections:
+  - name: MCQ
+    count: 10
+    marks_per_question: 4
+  - name: SHORT
+    count: 2
+    marks_per_question: 5
+
+topics:
+  - {id: 1,  name: "Arrays",                priority: high}
+  - {id: 2,  name: "Stacks",                priority: med}
+  - {id: 3,  name: "Queues",                priority: med}
+  - {id: 4,  name: "Linked lists",          priority: high}
+  - {id: 5,  name: "Trees",                 priority: high}
+  - {id: 6,  name: "Graphs",                priority: high}
+  - {id: 7,  name: "Sorting algorithms",    priority: high}
+  - {id: 8,  name: "Searching algorithms",  priority: med}
+  - {id: 9,  name: "Recursion",             priority: med}
+  - {id: 10, name: "Big-O complexity",      priority: high}

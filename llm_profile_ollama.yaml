@@ -1,0 +1,50 @@
+# Ollama-only local profile.
+#
+# Use this when you want the web app and CLI router path to avoid hosted APIs.
+# Required local models:
+#   ollama pull qwen2.5:7b-instruct
+#   ollama pull qwen2.5-coder:7b
+#
+# Enable with:
+#   LLM_PROFILE_PATH=llm_profile_ollama.yaml
+
+defaults:
+  primary: {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.3}
+  fallback: null
+
+profiles:
+  mcq_rephrase:
+    primary: {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.5}
+    fallback: null
+
+  mcq_synthesise:
+    primary: {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.7}
+    fallback: null
+
+  short_rephrase:
+    primary: {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.4}
+    fallback: null
+
+  short_synthesise:
+    primary: {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.6}
+    fallback: null
+
+  programming_bug:
+    primary: {provider: ollama, model: qwen2.5-coder:7b, temperature: 0.4}
+    fallback: null
+
+  rubric_build:
+    primary: {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.0}
+    fallback: null
+
+  verify_mcq:
+    primary: {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.0}
+    fallback: null
+
+  short_grade:
+    primary: {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.0}
+    fallback: null
+
+  programming_grade:
+    primary: {provider: ollama, model: qwen2.5-coder:7b, temperature: 0.0}
+    fallback: null

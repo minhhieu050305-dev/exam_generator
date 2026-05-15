@@ -1,0 +1,9 @@
+# Tooling used by `make audit`, pre-commit hooks, and CI.
+# Not needed at runtime — pip install -r requirements-dev.txt only on dev machines.
+
+pip-audit>=2.7.0          # CVE scanner against PyPI advisory DB
+bandit[toml]>=1.7.7       # static analysis for common Python security smells
+safety>=3.2.0             # second-opinion vulnerability scanner
+
+pre-commit>=3.7.0         # framework that runs the hooks declared in .pre-commit-config.yaml
+detect-secrets>=1.5.0     # secret-pattern scanner (gitleaks runs via pre-commit)

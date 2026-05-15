@@ -1,0 +1,21 @@
+# Extends gitleaks's default rules. The defaults already cover most
+# well-known key shapes (sk-..., gsk_..., ghp_..., etc.); we only need to
+# allowlist a couple of paths that look key-ish but aren't.
+title = "exam_generator gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlist]]
+description = "Audit log redacts keys via ***REDACTED*** — gitleaks's regex on the prefix would otherwise fire on legitimate redacted entries"
+paths = [
+    '''data/llm_audit\.log$''',
+]
+
+[[allowlist]]
+description = "Example shapes in docs"
+paths = [
+    '''README\.md$''',
+    '''CONTRIBUTING\.md$''',
+    '''.env\.example$''',
+]

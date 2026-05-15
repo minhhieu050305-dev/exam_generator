@@ -1,0 +1,92 @@
+[
+  {
+    "id": "T1-Q1",
+    "topic_id": 1,
+    "topic_name": "Foundations",
+    "priority": "high",
+    "question": "Why does a multi-layer neural network need non-linear activation functions between layers?",
+    "canonical_answer": "Without non-linearities, a stack of linear layers collapses mathematically into a single linear transformation, so the depth adds no representational power. Non-linear activations (ReLU, sigmoid, tanh, GELU) let the network approximate arbitrary functions.",
+    "tags": ["foundations"]
+  },
+  {
+    "id": "T1-Q2",
+    "topic_id": 1,
+    "topic_name": "Foundations",
+    "priority": "normal",
+    "question": "What problem does backpropagation solve?",
+    "canonical_answer": "Backpropagation efficiently computes the gradient of the loss with respect to every parameter in the network by applying the chain rule from the output layer back to the inputs, reusing partial derivatives along the way.",
+    "tags": ["foundations"]
+  },
+  {
+    "id": "T2-Q1",
+    "topic_id": 2,
+    "topic_name": "Convolutional networks",
+    "priority": "high",
+    "question": "What property of the convolution operation makes CNNs efficient for image data?",
+    "canonical_answer": "Weight sharing: the same small filter is slid across every spatial position. This drastically reduces parameter count compared to a fully-connected layer and provides translation invariance — features can be detected wherever they appear.",
+    "tags": ["cnn"]
+  },
+  {
+    "id": "T2-Q2",
+    "topic_id": 2,
+    "topic_name": "Convolutional networks",
+    "priority": "normal",
+    "question": "What is the role of pooling layers in a typical CNN?",
+    "canonical_answer": "Pooling layers (max or average) downsample the spatial dimensions of feature maps, which reduces compute, enlarges the effective receptive field of later layers, and adds robustness to small input shifts.",
+    "tags": ["cnn"]
+  },
+  {
+    "id": "T3-Q1",
+    "topic_id": 3,
+    "topic_name": "Sequence models",
+    "priority": "high",
+    "question": "Why do plain RNNs struggle to learn long-range dependencies, and what architectural change addresses this?",
+    "canonical_answer": "Plain RNNs suffer from vanishing or exploding gradients when backpropagating through many time steps, so signal from distant inputs is lost. LSTMs and GRUs introduce gated memory cells that let information flow across many steps without being repeatedly multiplied through nonlinearities.",
+    "tags": ["sequence"]
+  },
+  {
+    "id": "T3-Q2",
+    "topic_id": 3,
+    "topic_name": "Sequence models",
+    "priority": "normal",
+    "question": "What does the self-attention operation in a Transformer compute?",
+    "canonical_answer": "Self-attention computes a weighted sum of value vectors for each token, where the weights come from a softmax over scaled dot products between query and key vectors. This lets every token mix information from every other token, with the weights learned from the data.",
+    "tags": ["sequence"]
+  },
+  {
+    "id": "T4-Q1",
+    "topic_id": 4,
+    "topic_name": "Training and optimization",
+    "priority": "high",
+    "question": "What does the learning rate control during gradient-based training, and what happens if it is set too high?",
+    "canonical_answer": "The learning rate controls the step size taken in the direction of the negative gradient at each update. Too high a learning rate causes the loss to oscillate or diverge because the steps overshoot minima; too low and training is slow or stalls in plateaus.",
+    "tags": ["optim"]
+  },
+  {
+    "id": "T4-Q2",
+    "topic_id": 4,
+    "topic_name": "Training and optimization",
+    "priority": "normal",
+    "question": "Why is it important to call optimizer.zero_grad() (or its equivalent) at the start of each training iteration?",
+    "canonical_answer": "PyTorch accumulates gradients in the parameter tensors across .backward() calls. Without zeroing them between iterations, each batch's gradient is added to whatever was left over from previous batches, corrupting the update direction.",
+    "tags": ["optim"]
+  },
+  {
+    "id": "T5-Q1",
+    "topic_id": 5,
+    "topic_name": "Evaluation and generalisation",
+    "priority": "normal",
+    "question": "What does it mean for a model to overfit, and what is one practical way to detect it during training?",
+    "canonical_answer": "Overfitting is when a model learns patterns specific to the training set — including noise — and therefore generalises poorly to unseen data. The classic signal is training accuracy continuing to improve while validation accuracy plateaus or decreases.",
+    "tags": ["evaluation"]
+  },
+  {
+    "id": "T5-Q2",
+    "topic_id": 5,
+    "topic_name": "Evaluation and generalisation",
+    "priority": "normal",
+    "question": "Why must training, validation, and test sets be disjoint?",
+    "canonical_answer": "If the same examples appear in both training and evaluation, reported metrics measure memorisation rather than generalisation. The validation set guides hyperparameter and architecture choices, and the test set is held out as a final unbiased estimate of how the model performs on truly unseen data.",
+    "tags": ["evaluation"]
+  }
+]

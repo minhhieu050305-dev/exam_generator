@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exam-generator"
+version = "0.1.0"
+description = "Hybrid exam-question generator with weighted topic sampling, LLM-rephrased MCQs, and rubric-based grading."
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+authors = [{name = "exam_generator contributors"}]
+keywords = ["education", "exam", "llm", "ollama", "anthropic", "study"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education :: Testing",
+]
+
+dependencies = [
+    "anthropic>=0.40.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "rich>=13.9.0",
+    "python-dotenv>=1.0.1",
+    "python-docx>=1.1.2",
+    "pyyaml>=6.0.1",
+]
+
+[project.optional-dependencies]
+ollama = ["openai>=1.40.0"]  # ollama exposes an OpenAI-compatible API
+strict-schema = ["outlines>=0.0.40"]  # constrained JSON generation for small models
+dev = ["pytest>=8.3.0", "pre-commit>=3.7.0"]
+
+[project.scripts]
+exam-run = "cli.run:main"
+exam-init-course = "cli.init_course:main"
+exam-build-bank = "src.bank_loader:main"
+exam-build-rubrics = "scripts.build_rubrics:main"
+
+[project.urls]
+Source = "https://github.com/your-org/exam-generator"
+
+[tool.setuptools.packages.find]
+include = ["src*", "cli*", "scripts*", "web*"]
+exclude = ["tests*", "examples*", "user_data*", "data*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: tests that hit a real local LLM (Ollama) — skipped by default",
+]
+addopts = "-m 'not slow'"

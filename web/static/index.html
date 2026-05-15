@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Exam Question Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+
+  <!-- KaTeX (math): inline + block $...$ and $$...$$ -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+        integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
+        crossorigin="anonymous">
+
+  <!-- highlight.js (code highlighting): GitHub-style theme to match the IDE look -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css"
+        integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH"
+        crossorigin="anonymous"
+        media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github.min.css"
+        integrity="sha384-oz/N5SlileGZrM9CHLcwJF4jVIHdsq8Qe3tiSdtyaEUCdQeUn9iJdNet0qHOCPAR"
+        crossorigin="anonymous"
+        media="(prefers-color-scheme: light)">
+
+  <link rel="stylesheet" href="/styles.css?v=mermaid-prompt-20260515">
+
+  <script>
+    // Resolve first-paint theme before CSS loads to avoid a flash:
+    // prefers-color-scheme on first visit; localStorage override after.
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem("theme"); } catch (e) {}
+      var dark = stored
+        ? stored === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    })();
+  </script>
+
+  <!-- Vendored runtime libraries.
+       All from cdn.jsdelivr.net which is the only third-party origin allowed
+       by our Content-Security-Policy. Pinning version + SRI hash means a CDN
+       compromise cannot swap the script content out from under us.
+       To go fully air-gapped, mirror each of these files under static/vendor/
+       and point the src= at e.g. /vendor/marked.min.js; the rest of the code
+       is unchanged. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@13.0.3/marked.min.js"
+          integrity="sha384-YTBHtsL8yVTHcLakYNyrOfK3K+QQcXiECuaALJ+3j7Mo681Rtzadt8NR6WrZH+eQ"
+          crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"
+          integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a"
+          crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+          integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"
+          crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk"
+          crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"
+          integrity="sha384-GdEWAbCjn+ghjX0gLx7/N1hyTVmPAjdC2OvoAA0RyNcAOhqwtT8qnbCxWle2+uJX"
+          crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/languages/python.min.js"
+          integrity="sha384-YDj7s2Wf0QEwarV3OB8lvoNJJCH032vOLMDo2HDrYiEpQ+QmKN+e++x3hElX5S+w"
+          crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+          integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt"
+          crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/diff-match-patch@1.0.5/index.min.js"
+          integrity="sha384-Rckkq7CBLbae0QUq5OZQHb2eoLjZoppMBpah4Xt7RK+DW7pyO3uABVD47Q25vBUK"
+          crossorigin="anonymous"></script>
+  <!-- Mermaid: text-based diagram syntax. Used for DSA visualisations (trees,
+       graphs, linked lists, etc.) inside ```mermaid code blocks. ~2.5MB UMD
+       bundle — deferred so it does not block first paint. A future hardening
+       step is to lazy-load via dynamic import only when the rendered content
+       contains a .language-mermaid block; see app.js#renderMermaidIn. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"
+          integrity="sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePsl9H/9I"
+          crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <!-- Skip-to-main link: hidden until focused. First Tab on the page
+       offers a fast keyboard route past the chrome. -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ============================================================
+       Sticky header. Renders course name + meta + timer + controls.
+       Populated by app.js once a paper is built.
+  ============================================================ -->
+  <header class="app-header" id="app-header" role="banner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-main">Exam Generator</span>
+      <span class="brand-sub">local AI workspace</span>
+    </div>
+
+    <!-- Status region — score updates announce politely to screen readers. -->
+    <div class="meta" role="status" aria-live="polite">
+      <span id="meta-course">No paper loaded</span>
+      <span id="meta-position" hidden>· Q <b>0</b>/<b>0</b></span>
+      <span id="meta-score" hidden>· Score <b>0</b>/<b>0</b></span>
+      <span id="meta-build-time" hidden>· Built in <b>0:00</b></span>
+    </div>
+
+    <div class="controls">
+      <span id="timer" class="timer" hidden role="timer" aria-live="off"
+            aria-label="Time remaining">--:--</span>
+
+      <label for="backend-select" class="ctl-lbl">Backend</label>
+      <select id="backend-select" name="backend-select"
+              aria-describedby="backend-status"></select>
+      <span id="backend-status" class="backend-status" role="status" aria-live="polite">
+        <span class="backend-status__dot" data-state="warn" aria-hidden="true"></span>
+        <span class="backend-status__text">loading</span>
+      </span>
+      <button id="env-reload-btn" type="button" title="Reload local .env"
+              aria-label="Reload local .env">Reload .env</button>
+
+      <label for="course-select" class="ctl-lbl">Course</label>
+      <select id="course-select" name="course-select"></select>
+
+      <label for="mode-select" class="ctl-lbl">Mode</label>
+      <select id="mode-select" name="mode-select">
+        <option value="practice">Practice</option>
+        <option value="exam" selected>Exam</option>
+      </select>
+
+      <label for="seed-input" class="ctl-lbl">Seed</label>
+      <input id="seed-input" name="seed-input" type="text" inputmode="numeric" pattern="[0-9]*"
+             placeholder="random" style="width: 70px;">
+
+      <button id="build-btn" class="primary">Build paper</button>
+      <button id="end-exam-btn" hidden>End exam</button>
+      <button id="theme-toggle" title="Toggle theme"
+              aria-label="Toggle dark / light theme">◐</button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       Body grid: question palette on the left, main content right.
+  ============================================================ -->
+  <div class="app-body">
+    <aside class="palette" id="palette" aria-label="Question palette">
+      <div class="palette-section">
+        <h4>Questions</h4>
+        <div class="palette-grid" id="palette-grid"></div>
+      </div>
+      <div class="palette-controls">
+        <label><input type="checkbox" id="filter-flagged"> Show flagged only</label>
+        <span style="color: var(--muted); font-size: 11px;">
+          <kbd>?</kbd> for keyboard help
+        </span>
+      </div>
+    </aside>
+
+    <main class="main" id="main" role="main" tabindex="-1">
+      <section class="import-panel" id="import-panel" aria-labelledby="import-heading">
+        <div>
+          <h2 id="import-heading">Upload material</h2>
+          <p>
+            Drop one or more files here — or pick from the file dialog. Supported:
+            <code>exam_config.yaml</code>, <code>question_bank.json</code>,
+            <code>.pdf</code>, <code>.docx</code>. Anything missing is filled
+            with a default Deep Learning exam template. (Legacy <code>.zip</code>
+            bundles still work.)
+          </p>
+        </div>
+        <div class="import-actions">
+          <label for="course-upload-input" id="course-upload-dropzone" class="upload-dropzone">
+            <span class="upload-dropzone__hint">
+              <strong>Drag &amp; drop</strong> files here or click to browse
+            </span>
+            <input id="course-upload-input"
+                   name="course-upload-input"
+                   type="file"
+                   multiple
+                   accept=".yaml,.yml,.json,.pdf,.docx,.doc,.zip,application/zip,application/pdf,application/json,application/x-yaml,text/yaml,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          </label>
+          <button id="course-upload-btn" type="button">Upload &amp; build course</button>
+        </div>
+        <div id="course-upload-status" class="import-status" role="status" aria-live="polite"></div>
+        <ul id="course-upload-files" class="import-file-list" hidden></ul>
+      </section>
+      <div class="status-line" id="status" role="status" aria-live="polite">
+        Choose a course, set a seed if you want repeatability, then build with the selected backend.
+      </div>
+      <div id="cards"></div>
+
+      <!-- Scorecard: rendered by app.renderScorecard() after End Exam or
+           auto-submit. Hidden until then. Print-stylesheet hides everything
+           else on the page when the user prints it. -->
+      <section id="scorecard" hidden aria-labelledby="scorecard-heading">
+        <h2 id="scorecard-heading">Scorecard</h2>
+        <div class="scorecard-grid">
+          <div class="scorecard-chart-card">
+            <h3>Score by section</h3>
+            <canvas id="scorecard-bar" height="180"></canvas>
+          </div>
+          <div class="scorecard-chart-card">
+            <h3>Topics — % correct</h3>
+            <div id="topic-heatmap" role="img" aria-label="Topic correctness heatmap"></div>
+            <p class="heatmap-legend">
+              <span class="hm hm-0"></span> 0% &nbsp;
+              <span class="hm hm-50"></span> 50% &nbsp;
+              <span class="hm hm-100"></span> 100%
+            </p>
+          </div>
+        </div>
+        <div class="scorecard-actions">
+          <button id="practice-wrong-btn" class="primary">Practice topics I got wrong</button>
+          <button id="print-btn">Export as PDF (Print)</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================================================
+       Toast stack (timer warnings, auto-submit notice, etc.)
+       Help button + overlay (keyboard shortcuts cheat sheet).
+  ============================================================ -->
+  <div class="toast-stack" id="toasts"></div>
+
+  <button class="help-button" id="help-button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+
+  <div class="help-overlay" id="help-overlay" role="dialog" aria-label="Keyboard shortcuts">
+    <div class="help-card">
+      <h3>Keyboard shortcuts</h3>
+      <table>
+        <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Select MCQ option A / B / C / D</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Submit the current question</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Reveal explanation (after submit)</td></tr>
+        <tr><td><kbd>N</kbd> or <kbd>→</kbd></td><td>Next question</td></tr>
+        <tr><td><kbd>P</kbd> or <kbd>←</kbd></td><td>Previous question</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Flag the current question for review</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Open this help</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close any open dialog</td></tr>
+      </table>
+      <p style="margin: 12px 0 0; font-size: 13px; color: var(--muted);">
+        Tip: shortcuts pause inside textareas — so typing a short answer
+        won't accidentally jump questions.
+      </p>
+    </div>
+  </div>
+
+  <script src="/app.js?v=mermaid-prompt-20260515"></script>
+</body>
+</html>

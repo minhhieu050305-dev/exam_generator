@@ -1,0 +1,87 @@
+# Registry of OpenAI-compatible providers. Adding a new one is a YAML
+# entry — no Python code change required.
+#
+# Required keys per entry:
+#   base_url   the OpenAI-compat chat completions endpoint
+#   auth_env   env var holding the API key (null for local servers)
+#   json_mode  how this provider enforces JSON output:
+#                native       -> response_format={"type":"json_object"}
+#                format_param -> Ollama's extra_body={"format":"json"} or
+#                                extra_body={"format": <schema>} for strict
+#                prompt_only  -> rely on prompt + retries (LM Studio, etc.)
+#
+# Optional:
+#   extra_headers  added to every request (OpenRouter wants HTTP-Referer)
+#   strict_schema  when true, pass JSON Schema to format_param providers
+#   notes          shown in `python -m cli.run --list-providers`
+
+providers:
+  anthropic:
+    base_url: "https://api.anthropic.com/v1"
+    auth_env: ANTHROPIC_API_KEY
+    json_mode: native
+    notes: "Best overall quality. Pay per token."
+
+  openai:
+    base_url: "https://api.openai.com/v1"
+    auth_env: OPENAI_API_KEY
+    json_mode: native
+    notes: "GPT-4o / o-series. Pay per token."
+
+  openrouter:
+    base_url: "https://openrouter.ai/api/v1"
+    auth_env: OPENROUTER_API_KEY
+    json_mode: native
+    extra_headers:
+      HTTP-Referer: "https://github.com/your-org/exam-generator"
+      X-Title: "Exam Question Generator"
+    notes: "Aggregator — one key, many models incl. free tier (gemma, llama)."
+
+  groq:
+    base_url: "https://api.groq.com/openai/v1"
+    auth_env: GROQ_API_KEY
+    json_mode: native
+    notes: "Fastest hosted inference. Generous free tier."
+
+  together:
+    base_url: "https://api.together.xyz/v1"
+    auth_env: TOGETHER_API_KEY
+    json_mode: native
+    notes: "Wide model selection."
+
+  deepseek:
+    base_url: "https://api.deepseek.com/v1"
+    auth_env: DEEPSEEK_API_KEY
+    json_mode: native
+    notes: "Strong coding model at low cost."
+
+  mistral:
+    base_url: "https://api.mistral.ai/v1"
+    auth_env: MISTRAL_API_KEY
+    json_mode: native
+    notes: "European hosted, mistral / codestral models."
+
+  gemini:
+    base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
+    auth_env: GEMINI_API_KEY
+    json_mode: native
+    notes: "Google Gemini via the OpenAI-compatible endpoint. Free tier available."
+
+  ollama:
+    base_url: "http://localhost:11434/v1"
+    auth_env: null
+    json_mode: format_param
+    strict_schema: true
+    notes: "Local. Free."
+
+  lmstudio:
+    base_url: "http://localhost:1234/v1"
+    auth_env: null
+    json_mode: prompt_only
+    notes: "Local desktop app alternative to Ollama."
+
+  vllm:
+    base_url: "http://localhost:8000/v1"
+    auth_env: null
+    json_mode: native
+    notes: "Self-hosted inference server, fast."

@@ -1,0 +1,1058 @@
+/* exam_generator — single-file stylesheet, Ollama-minimal aesthetic.
+ *
+ * Targets the legacy index.html class names — no markup churn required.
+ * Light surface is the default (pure white canvas). Dark surface is opt-in
+ * via `data-theme="dark"` on <html>, set by the inline first-paint
+ * resolver in index.html so there's no flash-of-wrong-themed-content.
+ *
+ * Visual rules (Ollama-minimal):
+ *   - Flat canvas. No gradients, no drop shadows.
+ *   - Hairline borders (1px solid var(--hairline)).
+ *   - Monospace for technical surfaces (timer, palette numbers, chip
+ *     labels, status-line, course meta).
+ *   - Sans-serif for prompts, explanations, body content.
+ *   - Strict 3-color state allow-list: --state-ok / --state-warn /
+ *     --state-bad only on score chips, palette dots, card border-left
+ *     after grading, wrong-MCQ inline indicator, toasts, timer warn/crit.
+ *     Everything else is monochrome.
+ */
+
+/* =====================================================================
+ * Tokens — light by default, dark opt-in.
+ * Legacy aliases (--bg, --fg, --muted, --border, --green, --amber,
+ * --red, --cyan, --magenta, --accent-*) are preserved as forwards-
+ * compatible mappings so app.js doesn't need to change.
+ * =================================================================== */
+:root {
+  /* ── Canvas & surfaces ─────────────────────────────────────────── */
+  --canvas:         #ffffff;
+  --surface-soft:   #fafafa;
+  --surface-raised: #f5f5f5;
+
+  /* ── Ink (text) ─────────────────────────────────────────────────── */
+  --ink-deep:    #090909;
+  --ink:         #171717;
+  --charcoal:    #525252;
+  --body:        #404040;   /* AAA on canvas */
+  --mute:        #737373;   /* AA on canvas */
+  --decorative:  #a3a3a3;   /* hairlines + glyphs only */
+
+  /* ── Borders ─────────────────────────────────────────────────── */
+  --hairline:        #e5e5e5;
+  --hairline-strong: #d4d4d4;
+
+  /* ── Focus ───────────────────────────────────────────────────── */
+  --focus-ring: rgba(59, 130, 246, 0.5);
+
+  /* ── State colors (strict allow-list) ────────────────────────── */
+  --state-ok:        #27c93f;
+  --state-warn:      #ffbd2e;
+  --state-bad:       #ff5f56;
+  --state-ok-soft:   #e8f5ea;
+  --state-warn-soft: #fdf6e3;
+  --state-bad-soft:  #fdeceb;
+
+  /* ── Section accents (subtle — used for chip variants only) ──── */
+  --accent-mcq:         var(--ink);
+  --accent-short:       var(--surface-raised);
+  --accent-programming: var(--ink-deep);
+
+  /* ── Typography ──────────────────────────────────────────────── */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+               Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "Fira Code", "SF Mono",
+               Menlo, Consolas, monospace;
+
+  --text-xs:   12px;
+  --text-sm:   14px;
+  --text-base: 16px;
+  --text-md:   18px;
+  --text-lg:   20px;
+  --text-xl:   24px;
+
+  --line:        1.55;
+  --font-prompt: 18px;    /* legacy alias: card prompt size */
+  --font-meta:   13px;    /* legacy alias: meta strip size */
+
+  /* ── Spacing (4-px base) ─────────────────────────────────────── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ── Radii ───────────────────────────────────────────────────── */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-pill: 9999px;
+  --radius:      8px;     /* legacy alias */
+
+  /* ── Layout ──────────────────────────────────────────────────── */
+  --content-max: 720px;
+  --page-max:    1080px;
+  --header-h:    56px;
+  --gap:         16px;    /* legacy alias */
+  --font-base:   16px;    /* legacy alias */
+
+  /* ── Motion ──────────────────────────────────────────────────── */
+  --ease:      cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast:  120ms;
+  --dur-base:  200ms;
+
+  /* ── Z ───────────────────────────────────────────────────────── */
+  --z-sticky:  10;
+  --z-overlay: 20;
+  --z-toast:   30;
+  --z-modal:   40;
+
+  /* ── Legacy aliases (app.js still uses some of these names) ──── */
+  --bg:          var(--canvas);
+  --bg-elev:     var(--surface-soft);
+  --bg-panel:    var(--surface-raised);
+  --fg:          var(--ink);
+  --muted:       var(--mute);
+  --border:      var(--hairline);
+  --border-soft: var(--surface-raised);
+  --shadow:      none;
+  --green:       var(--state-ok);
+  --amber:       var(--state-warn);
+  --red:         var(--state-bad);
+  --cyan:        var(--ink);
+  --magenta:     var(--ink-deep);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Dark surface — opt-in. Inverts canvas + ink + borders; state colors
+   shift to higher-luminance variants legible on dark backgrounds. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas:         #0a0a0a;
+  --surface-soft:   #111111;
+  --surface-raised: #171717;
+
+  --ink-deep:  #ffffff;
+  --ink:       #fafafa;
+  --charcoal:  #d4d4d4;
+  --body:      #e5e5e5;
+  --mute:      #a3a3a3;
+  --decorative: #525252;
+
+  --hairline:        #262626;
+  --hairline-strong: #404040;
+
+  --state-ok:        #34d654;
+  --state-warn:      #ffc857;
+  --state-bad:       #ff7268;
+  --state-ok-soft:   rgba(52, 214, 84, 0.10);
+  --state-warn-soft: rgba(255, 200, 87, 0.10);
+  --state-bad-soft:  rgba(255, 114, 104, 0.10);
+
+  --accent-mcq:         var(--ink);
+  --accent-short:       var(--surface-raised);
+  --accent-programming: var(--ink-deep);
+}
+
+/* =====================================================================
+ * Reset + base
+ * =================================================================== */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+html {
+  background: var(--canvas);
+  color: var(--body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--body);
+  font: var(--text-base)/var(--line) var(--font-sans);
+  min-height: 100vh;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  transition: background var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease),
+              color var(--dur-fast) var(--ease);
+}
+button { cursor: pointer; }
+button:hover  { background: var(--surface-raised); border-color: var(--ink); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary {
+  background: var(--ink);
+  color: var(--canvas);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+button.primary:hover { background: var(--ink-deep); border-color: var(--ink-deep); }
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Accessibility: skip-link off-screen until focused. */
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -100px;
+  z-index: var(--z-modal);
+  background: var(--ink);
+  color: var(--canvas);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+  transition: top var(--dur-fast) var(--ease);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: var(--space-2);
+  outline: 2px solid var(--canvas);
+  outline-offset: 1px;
+}
+
+/* =====================================================================
+ * Sticky header — brand · meta · controls · timer
+ * =================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 10px var(--space-5);
+  background: var(--canvas);
+  border-bottom: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+
+.app-header .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  flex: 0 0 auto;
+}
+.brand-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  flex: 0 0 18px;
+}
+.brand-main {
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.brand-sub {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.app-header .meta {
+  font-family: var(--font-mono);
+  font-size: var(--font-meta);
+  color: var(--mute);
+  flex: 1;
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.app-header .meta span b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.app-header .controls {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Tiny "Course / Mode / Seed" labels next to header inputs. */
+.ctl-lbl {
+  font: 400 var(--text-xs)/1 var(--font-mono);
+  color: var(--mute);
+  margin-left: var(--space-1);
+}
+
+.app-header .timer {
+  font: 600 var(--text-sm)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 6px var(--space-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--canvas);
+}
+.app-header .timer.warn { border-color: var(--state-warn); color: var(--state-warn); background: var(--state-warn-soft); }
+.app-header .timer.crit { border-color: var(--state-bad);  color: var(--state-bad);  background: var(--state-bad-soft); }
+
+/* =====================================================================
+ * Body grid: palette sidebar + main column
+ * =================================================================== */
+.app-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 0;
+  min-height: calc(100vh - var(--header-h));
+}
+
+.palette {
+  border-right: 1px solid var(--hairline);
+  background: var(--surface-soft);
+  padding: var(--space-4) var(--space-3);
+}
+.palette h4 {
+  font: 600 var(--text-xs)/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mute);
+  margin: 0 0 var(--space-3);
+}
+.palette .palette-section { margin-bottom: var(--space-5); }
+.palette .palette-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+}
+.palette button.pq {
+  padding: 8px 0;
+  text-align: center;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+  font: 500 var(--text-xs)/1 var(--font-mono);
+  color: var(--charcoal);
+  position: relative;
+  transition: border-color var(--dur-fast) var(--ease),
+              color var(--dur-fast) var(--ease),
+              background var(--dur-fast) var(--ease);
+}
+.palette button.pq:hover { border-color: var(--hairline-strong); color: var(--ink); }
+.palette button.pq.current {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--surface-raised);
+}
+.palette button.pq.answered { border-left: 3px solid var(--state-ok); color: var(--state-ok); }
+.palette button.pq.wrong    { border-left: 3px solid var(--state-bad); color: var(--state-bad); }
+.palette button.pq.partial  { border-left: 3px solid var(--state-warn); color: var(--state-warn); }
+.palette button.pq.flagged::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--state-warn);
+  border-radius: var(--radius-pill);
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+.palette .palette-controls {
+  margin-top: var(--space-4);
+  font: 400 var(--text-xs)/1.35 var(--font-mono);
+  color: var(--mute);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.palette .palette-controls label { display: flex; align-items: center; gap: var(--space-2); }
+
+.main {
+  padding: var(--space-6) var(--space-8);
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* =====================================================================
+ * Course-bundle import panel (top of /main)
+ * =================================================================== */
+.import-panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+  align-items: end;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+.import-panel h2 {
+  font: 600 var(--text-md)/1.2 var(--font-sans);
+  color: var(--ink-deep);
+  margin: 0 0 var(--space-1);
+}
+.import-panel p {
+  margin: 0;
+  font: 400 var(--text-sm)/1.4 var(--font-sans);
+  color: var(--mute);
+}
+.import-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.import-actions input[type="file"] {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  max-width: 220px;
+}
+.upload-dropzone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 8px 14px;
+  border: 1px dashed var(--hairline);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+  font: 400 var(--text-sm)/1.2 var(--font-sans);
+  transition: border-color 80ms ease, color 80ms ease, background 80ms ease;
+}
+.upload-dropzone:hover,
+.upload-dropzone:focus-within {
+  border-color: var(--ink-deep);
+  color: var(--ink-deep);
+}
+.upload-dropzone.is-drag-over {
+  border-style: solid;
+  border-color: var(--state-ok);
+  color: var(--state-ok);
+  background: color-mix(in srgb, var(--state-ok) 8%, transparent);
+}
+.upload-dropzone__hint strong { color: inherit; }
+.upload-dropzone input[type="file"] {
+  /* Visually hidden but keyboard-accessible via the wrapping <label>. */
+  position: absolute;
+  width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.import-panel.is-drag-over {
+  border-color: var(--state-ok);
+}
+.import-status {
+  grid-column: 1 / -1;
+  font: 400 var(--text-sm)/1.4 var(--font-mono);
+  color: var(--mute);
+  min-height: 1.2em;
+}
+.import-status.ok  { color: var(--state-ok); }
+.import-status.bad { color: var(--state-bad); }
+.import-file-list {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font: 400 var(--text-sm)/1.3 var(--font-mono);
+}
+.import-file-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 4px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  color: var(--mute);
+  background: transparent;
+}
+.import-file-list li.ok   { color: var(--state-ok); border-color: var(--state-ok); }
+.import-file-list li.bad  { color: var(--state-bad); border-color: var(--state-bad); }
+.import-file-list .file-kind {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+
+/* =====================================================================
+ * Status line + build progress
+ * =================================================================== */
+.status-line {
+  background: var(--surface-soft);
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius-md);
+  color: var(--mute);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  text-align: center;
+  font: 400 var(--text-sm)/1.45 var(--font-mono);
+}
+.status-line.building { border-color: var(--state-warn); color: var(--state-warn); background: var(--state-warn-soft); }
+.status-line.error    { border-color: var(--state-bad);  color: var(--state-bad);  background: var(--state-bad-soft); }
+
+.build-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.build-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--hairline-strong);
+  border-top-color: var(--ink);
+  animation: spin 0.9s linear infinite;
+  flex: 0 0 18px;
+}
+.build-copy { display: flex; flex-direction: column; gap: 2px; }
+.build-copy strong { color: var(--ink); font-weight: 600; }
+.build-copy span   { color: var(--mute); font-size: var(--text-xs); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty {
+  color: var(--mute);
+  text-align: center;
+  padding: var(--space-10) var(--space-5);
+  font-size: var(--text-sm);
+}
+
+/* =====================================================================
+ * Question cards — the heart of the UI
+ * =================================================================== */
+.card {
+  --accent: var(--ink);
+  max-width: var(--content-max);
+  margin: 0 auto var(--space-5);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-6);
+}
+.card[data-section="MCQ"]         { --accent: var(--accent-mcq); }
+.card[data-section="SHORT"]       { --accent: var(--accent-short); }
+.card[data-section="PROGRAMMING"] { --accent: var(--accent-programming); }
+
+/* State stripe: left border picks up the grade outcome after submit. */
+.card.state-correct { border-left-color: var(--state-ok); }
+.card.state-wrong   { border-left-color: var(--state-bad); }
+.card.state-partial { border-left-color: var(--state-warn); }
+.card.state-pending { border-left-style: dashed; }
+
+.card .card-meta {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  font: 400 var(--font-meta)/1 var(--font-mono);
+  color: var(--mute);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+/* Section chips — three weights for typography-only differentiation. */
+.card .chip {
+  font: 600 var(--text-xs)/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-sm);
+}
+.card[data-section="MCQ"] .chip {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--hairline-strong);
+}
+.card[data-section="SHORT"] .chip {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 1px solid var(--surface-raised);
+}
+.card[data-section="PROGRAMMING"] .chip {
+  background: var(--ink);
+  color: var(--canvas);
+  border: 1px solid var(--ink);
+}
+
+.card .score-chip {
+  font: 600 var(--text-sm)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+  padding: 4px var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  color: var(--charcoal);
+  transition: background var(--dur-base) var(--ease),
+              color var(--dur-base) var(--ease),
+              border-color var(--dur-base) var(--ease);
+}
+.card .score-chip.correct { background: var(--state-ok-soft);   color: var(--state-ok);   border-color: var(--state-ok); }
+.card .score-chip.wrong   { background: var(--state-bad-soft);  color: var(--state-bad);  border-color: var(--state-bad); }
+.card .score-chip.partial { background: var(--state-warn-soft); color: var(--state-warn); border-color: var(--state-warn); }
+
+.card .prompt {
+  font: 500 var(--font-prompt)/1.45 var(--font-sans);
+  color: var(--ink-deep);
+  margin-bottom: var(--space-4);
+}
+.card .body { margin-bottom: var(--space-3); }
+.card pre {
+  background: var(--surface-soft);
+  color: var(--ink-deep);
+  border: 1px solid var(--hairline);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font: 13px/1.55 var(--font-mono);
+}
+:root[data-theme="dark"] .card pre {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+/* =====================================================================
+ * MCQ options
+ * =================================================================== */
+.options label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-1) 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  transition: background var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease);
+}
+.options label:hover    { background: var(--surface-soft); border-color: var(--hairline-strong); }
+.options label.selected { background: var(--surface-raised); border-color: var(--ink); }
+.options input[type="radio"] { margin-top: 4px; accent-color: var(--ink); }
+.options label .label-txt b { margin-right: 6px; color: var(--ink); }
+
+/* Post-submit decoration. Only here does state-color leak onto option
+   rows — it pairs with a glyph (✓/✗) so colour isn't the only signal. */
+.options label.option-correct {
+  background: var(--state-ok-soft);
+  border-color: var(--state-ok);
+}
+.options label.option-correct::after {
+  content: "✓";
+  color: var(--state-ok);
+  margin-left: auto;
+  font-weight: 700;
+}
+.options label.option-wrong {
+  background: var(--state-bad-soft);
+  border-color: var(--state-bad);
+}
+.distractor-reason {
+  font-style: italic;
+}
+.options label .distractor-reason {
+  display: block;
+  margin-top: var(--space-1);
+  padding-left: var(--space-6);
+  font: 400 13px/1.4 var(--font-sans);
+  color: var(--mute);
+}
+
+textarea {
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* =====================================================================
+ * Card actions row (Submit / Reveal / Flag / Prev / Next)
+ * =================================================================== */
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-4);
+  flex-wrap: wrap;
+}
+.actions .spacer { flex: 1; }
+.actions .flag.on {
+  background: var(--state-warn);
+  color: var(--ink-deep);
+  border-color: var(--state-warn);
+  font-weight: 600;
+}
+
+/* =====================================================================
+ * Explanation panel (rubric, reference answer, "why wrong")
+ * =================================================================== */
+.explanation {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--hairline-strong);
+  background: var(--surface-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font: 400 var(--text-sm)/1.55 var(--font-sans);
+  color: var(--body);
+}
+.explanation.correct { border-left-color: var(--state-ok); }
+.explanation.wrong   { border-left-color: var(--state-bad); }
+.explanation h4      { margin: 0 0 var(--space-2); font: 600 var(--text-sm)/1 var(--font-sans); color: var(--ink); }
+.explanation .ref    { color: var(--mute); font-size: 12.5px; margin-top: var(--space-2); }
+.explanation .rubric { padding-left: var(--space-5); margin: var(--space-2) 0; }
+.explanation .rubric li { margin: 2px 0; }
+
+/* =====================================================================
+ * Toasts (timer warnings, autosubmit notice, build failures)
+ * =================================================================== */
+.toast-stack {
+  position: fixed;
+  bottom: var(--space-5);
+  right: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: var(--z-toast);
+}
+.toast {
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--state-warn);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font: 400 var(--text-sm)/1.4 var(--font-sans);
+  min-width: 240px;
+  max-width: 360px;
+  color: var(--body);
+  animation: slide-in 0.22s var(--ease);
+}
+.toast.crit { border-left-color: var(--state-bad); }
+@keyframes slide-in {
+  from { transform: translateX(20px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* =====================================================================
+ * Help overlay (keyboard shortcuts cheat sheet)
+ * =================================================================== */
+.help-button {
+  position: fixed;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--canvas);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink);
+  font-weight: 700;
+  z-index: var(--z-overlay);
+}
+.help-button:hover { background: var(--surface-raised); }
+
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: var(--z-modal);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.help-overlay.open { display: flex; }
+.help-card {
+  background: var(--canvas);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-6);
+  width: min(560px, 92vw);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.help-card h3 { margin: 0 0 var(--space-3); font: 600 var(--text-lg)/1.2 var(--font-sans); color: var(--ink-deep); }
+.help-card table { width: 100%; border-collapse: collapse; }
+.help-card td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--hairline);
+  font: 400 var(--text-sm)/1.4 var(--font-sans);
+}
+.help-card kbd, kbd {
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  padding: 1px 7px;
+  font: 600 12.5px/1 var(--font-mono);
+  color: var(--ink);
+}
+
+/* =====================================================================
+ * Backend dropdown — env-readiness status (added in legacy port)
+ * =================================================================== */
+.backend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 400 var(--text-xs)/1.2 var(--font-mono);
+  color: var(--mute);
+  margin-left: var(--space-1);
+}
+.backend-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--state-ok);
+  flex: 0 0 8px;
+}
+.backend-status__dot[data-state="warn"] { background: var(--state-warn); }
+.backend-status__dot[data-state="bad"]  { background: var(--state-bad); }
+
+/* =====================================================================
+ * "Why am I seeing this?" expander (per-question debug surface)
+ * =================================================================== */
+.why-expander {
+  margin-top: var(--space-3);
+  font: 400 12.5px/1.4 var(--font-mono);
+  color: var(--mute);
+}
+.why-expander summary {
+  cursor: pointer;
+  color: var(--ink);
+  width: max-content;
+}
+.why-expander summary:hover { text-decoration: underline; }
+.why-expander .why-content {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+.why-expander .why-content code {
+  background: var(--surface-raised);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+/* =====================================================================
+ * SHORT-answer diff viewer (after reveal)
+ * =================================================================== */
+.diff-view {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  font: 13.5px/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.diff-view .diff-eq  { color: var(--body); }
+.diff-view .diff-add { background: var(--state-ok-soft);  color: var(--state-ok); }
+.diff-view .diff-del { background: var(--state-bad-soft); color: var(--state-bad); text-decoration: line-through; }
+.diff-legend {
+  font: 400 11.5px/1 var(--font-mono);
+  color: var(--mute);
+  margin: var(--space-1) 0 0;
+}
+
+/* =====================================================================
+ * KaTeX tweaks
+ * =================================================================== */
+.katex-display { margin: 0.6em 0; }
+.katex         { font-size: 1.05em; }
+
+/* =====================================================================
+ * Scorecard (rendered at end-exam / auto-submit)
+ * =================================================================== */
+#scorecard {
+  max-width: 1000px;
+  margin: var(--space-8) auto var(--space-10);
+  padding: var(--space-6);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+#scorecard h2 {
+  margin: 0 0 var(--space-4);
+  font: 600 var(--text-xl)/1.2 var(--font-sans);
+  color: var(--ink-deep);
+}
+#scorecard h3 {
+  margin: 0 0 var(--space-3);
+  font: 600 var(--text-xs)/1 var(--font-mono);
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.scorecard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+.scorecard-chart-card {
+  padding: var(--space-4);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  min-height: 284px;
+}
+#scorecard-bar {
+  display: block;
+  width: 100% !important;
+  height: 220px !important;
+  max-height: 220px;
+}
+.scorecard-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+#topic-heatmap {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+}
+#topic-heatmap .cell {
+  aspect-ratio: 1.4 / 1;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 11.5px/1 var(--font-mono);
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+}
+#topic-heatmap .cell.unanswered {
+  color: var(--mute);
+  background: var(--surface-soft);
+  border-style: dashed;
+}
+.hm {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+.hm-0   { background: var(--state-bad-soft); }
+.hm-50  { background: var(--state-warn-soft); }
+.hm-100 { background: var(--state-ok-soft); }
+.heatmap-legend {
+  font: 400 var(--text-xs)/1 var(--font-mono);
+  color: var(--mute);
+  margin-top: var(--space-3);
+}
+
+/* Mermaid diagrams (DSA visualisations). Mermaid replaces our <pre class="mermaid">
+   placeholder with an inline <svg>; we just give the container some breathing
+   room and a hairline border so it reads as a "figure" inside the card. */
+pre.mermaid {
+  display: block;
+  margin: var(--space-3) 0;
+  padding: var(--space-4);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  overflow-x: auto;
+  text-align: center;
+  font-family: inherit;
+}
+pre.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* =====================================================================
+ * Print stylesheet — strip chrome for "Export as PDF"
+ * =================================================================== */
+@media print {
+  .app-header,
+  .palette,
+  .help-button,
+  .help-overlay,
+  .toast-stack,
+  .scorecard-actions,
+  .actions,
+  .import-panel {
+    display: none !important;
+  }
+  body { background: white; color: black; }
+  .main { padding: 0; }
+  .card {
+    page-break-inside: avoid;
+    border: 1px solid #cccccc;
+    background: white;
+    color: black;
+  }
+  #scorecard {
+    background: white;
+    border: none;
+    padding: 0;
+  }
+  #scorecard h2 { color: black; }
+}
+
+/* =====================================================================
+ * Mobile — ≤ 700 px. Palette becomes a horizontal scroll strip;
+ * 44 × 44 px touch targets enforced (WCAG 2.5.5).
+ * =================================================================== */
+@media (max-width: 700px) {
+  .app-header {
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+  }
+  .app-header .brand-sub { display: none; }
+  .app-body { grid-template-columns: 1fr; }
+  .palette {
+    border-right: none;
+    border-bottom: 1px solid var(--hairline);
+    padding: var(--space-2) var(--space-3);
+  }
+  .palette h4 { margin-bottom: var(--space-2); }
+  .palette .palette-grid {
+    grid-template-columns: repeat(10, minmax(44px, 1fr));
+    overflow-x: auto;
+    gap: var(--space-1);
+  }
+  .palette button.pq { min-height: 44px; min-width: 44px; }
+  .palette .palette-controls { flex-direction: row; flex-wrap: wrap; }
+
+  .main { padding: var(--space-4) var(--space-3); }
+  .card { padding: var(--space-4); }
+  .card .card-meta { gap: var(--space-2); }
+  .options label { padding: var(--space-3); }
+  .options input[type="radio"] { width: 22px; height: 22px; }
+  .actions button { min-height: 44px; }
+
+  .import-panel { grid-template-columns: 1fr; }
+  .scorecard-grid { grid-template-columns: 1fr; }
+  .scorecard-actions { flex-direction: column; }
+}

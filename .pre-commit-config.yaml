@@ -1,0 +1,40 @@
+# `pre-commit install --install-hooks` to wire these up locally.
+# CI runs the same checks via .github/workflows/secrets.yml + security.yml.
+
+repos:
+  # ---------- local: refuse to commit private/forbidden files ----------
+  - repo: local
+    hooks:
+      - id: check-pre-push
+        name: Block private files from being committed
+        entry: python -m scripts.check_pre_push
+        language: system
+        pass_filenames: false   # the script consults `git diff --cached` itself
+        stages: [pre-commit, pre-merge-commit]
+
+  # ---------- gitleaks: scan diff for API-key shapes ----------
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.0
+    hooks:
+      - id: gitleaks
+        # Skip the audit log — it's allowed to contain key prefixes inside
+        # ***REDACTED*** lines that gitleaks would otherwise false-positive.
+        args: ["--config=.gitleaks.toml"]
+
+  # ---------- detect-secrets: complementary scanner (different ruleset) ----------
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+
+  # ---------- pre-commit-hooks: file-shape sanity checks ----------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key   # belt-and-braces on top of gitleaks

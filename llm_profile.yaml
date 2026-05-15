@@ -1,0 +1,56 @@
+# Per-task LLM routing.
+#
+# Each profile picks a `primary` provider+model and an OPTIONAL `fallback`.
+# The router (src/llm/router.py) calls primary; if primary raises
+# (rate-limit / network / 5xx / no API key), it transparently switches to
+# fallback and logs the event to data/llm_audit.log.
+#
+# Override the file location via env: LLM_PROFILE_PATH=/path/to/profile.yaml
+#
+# Provider names refer to entries in src/llm/providers.yaml. Adding a new
+# provider is one YAML diff in providers.yaml — no Python.
+
+defaults:
+  primary:  {provider: ollama, model: qwen2.5:7b-instruct, temperature: 0.3}
+  fallback: null
+
+profiles:
+  # ----- Generation tasks ---------------------------------------------------
+  mcq_rephrase:
+    primary:  {provider: groq,   model: llama-3.1-70b-versatile, temperature: 0.5}
+    fallback: {provider: ollama, model: qwen2.5:7b-instruct,     temperature: 0.5}
+
+  mcq_synthesise:
+    primary:  {provider: groq,   model: llama-3.1-70b-versatile, temperature: 0.7}
+    fallback: {provider: ollama, model: qwen2.5:7b-instruct,     temperature: 0.7}
+
+  short_rephrase:
+    primary:  {provider: groq,   model: llama-3.1-70b-versatile, temperature: 0.4}
+    fallback: {provider: ollama, model: qwen2.5:7b-instruct,     temperature: 0.4}
+
+  short_synthesise:
+    primary:  {provider: groq,   model: llama-3.1-70b-versatile, temperature: 0.6}
+    fallback: {provider: ollama, model: qwen2.5:7b-instruct,     temperature: 0.6}
+
+  programming_bug:
+    primary:  {provider: deepseek, model: deepseek-coder,        temperature: 0.4}
+    fallback: {provider: ollama,   model: qwen2.5-coder:7b,      temperature: 0.4}
+
+  rubric_build:
+    primary:  {provider: groq,   model: llama-3.1-70b-versatile, temperature: 0.0}
+    fallback: {provider: ollama, model: qwen2.5:7b-instruct,     temperature: 0.0}
+
+  # Verification call after every generated MCQ. Narrow task -> cheap+fast model
+  # is sufficient. Keep temperature at 0 for deterministic adjudication.
+  verify_mcq:
+    primary:  {provider: groq,   model: llama-3.1-70b-versatile, temperature: 0.0}
+    fallback: {provider: ollama, model: qwen2.5:7b-instruct,     temperature: 0.0}
+
+  # ----- Grading tasks — deterministic + bigger model when possible --------
+  short_grade:
+    primary:  {provider: anthropic,   model: claude-haiku-4-5,           temperature: 0.0}
+    fallback: {provider: openrouter,  model: google/gemma-2-9b-it:free,  temperature: 0.0}
+
+  programming_grade:
+    primary:  {provider: anthropic,   model: claude-haiku-4-5,           temperature: 0.0}
+    fallback: {provider: openrouter,  model: google/gemma-2-9b-it:free,  temperature: 0.0}

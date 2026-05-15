@@ -1,0 +1,54 @@
+# Google Gemini routing profile.
+#
+# Uses Gemini's OpenAI-compatible endpoint at
+# https://generativelanguage.googleapis.com/v1beta/openai, so it goes
+# through the same OpenAICompatibleLLM client as Groq / DeepSeek / OpenAI.
+#
+# Usage:
+#   1. Put GEMINI_API_KEY in your private .env file.
+#   2. In the web UI, pick "Gemini" from the Backend dropdown, or set
+#      LLM_PROFILE_PATH=llm_profile_gemini.yaml in .env and restart.
+#
+# Models: change the names below to any model your account has access to.
+# `gemini-1.5-flash` is fast + cheap; `gemini-1.5-pro` is higher quality.
+
+defaults:
+  primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.3}
+  fallback: null
+
+profiles:
+  mcq_rephrase:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.5}
+    fallback: null
+
+  mcq_synthesise:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.7}
+    fallback: null
+
+  short_rephrase:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.4}
+    fallback: null
+
+  short_synthesise:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.6}
+    fallback: null
+
+  programming_bug:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.4}
+    fallback: null
+
+  rubric_build:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.0}
+    fallback: null
+
+  verify_mcq:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.0}
+    fallback: null
+
+  short_grade:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.0}
+    fallback: null
+
+  programming_grade:
+    primary:  {provider: gemini, model: gemini-1.5-flash, temperature: 0.0}
+    fallback: null

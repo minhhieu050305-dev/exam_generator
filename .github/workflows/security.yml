@@ -1,0 +1,52 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Re-run weekly so newly-disclosed CVEs in pinned deps surface in main.
+    - cron: "0 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install runtime + dev deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: pip-audit
+        run: pip-audit --skip-editable --strict
+
+      - name: bandit
+        run: bandit -r src/ cli/ web/ scripts/ -ll -i
+
+      - name: safety
+        run: safety check --short-report
+        continue-on-error: false
+
+  no-exec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install runtime + dev deps
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Fail if exec / eval slipped in
+        run: pytest tests/test_security.py -k no_exec -q

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "T1-Q1",
+    "topic_id": 1,
+    "topic_name": "Arrays",
+    "priority": "high",
+    "question": "Why does indexing an element in a fixed-size array take constant time, while inserting at the front takes linear time?",
+    "canonical_answer": "Arrays are stored as a contiguous block of memory, so the address of element i is base + i * element_size — one arithmetic step, O(1). Inserting at the front, however, requires shifting every existing element one slot to the right to make room, which is O(n) in the worst case.",
+    "tags": ["arrays"]
+  },
+  {
+    "id": "T1-Q2",
+    "topic_id": 1,
+    "topic_name": "Arrays",
+    "priority": "normal",
+    "question": "What is the difference between a static array and a dynamic array (e.g. Python list, C++ std::vector), and what is the amortized cost of appending to a dynamic array?",
+    "canonical_answer": "A static array has a fixed capacity chosen at allocation time. A dynamic array starts with some capacity and grows by allocating a larger backing buffer (usually 2x) and copying the existing elements over when the capacity is exhausted. Most appends are O(1); the occasional resize is O(n), but amortized across many appends each append is O(1).",
+    "tags": ["arrays"]
+  },
+  {
+    "id": "T2-Q1",
+    "topic_id": 2,
+    "topic_name": "Stacks",
+    "priority": "high",
+    "question": "Describe the LIFO behaviour of a stack and give one concrete situation in real programs where this ordering is exactly what you want.",
+    "canonical_answer": "A stack only exposes push (add to top) and pop (remove from top); the last element added is the first one removed — Last In, First Out. Function call frames are a canonical example: when function A calls B which calls C, returns happen C, then B, then A — exactly the order a stack pops them.",
+    "tags": ["stacks"]
+  },
+  {
+    "id": "T2-Q2",
+    "topic_id": 2,
+    "topic_name": "Stacks",
+    "priority": "normal",
+    "question": "How would you check whether a string of brackets like \"({[]})\" is balanced using a stack, and what is its time complexity?",
+    "canonical_answer": "Scan left to right; push every opening bracket, and on every closing bracket pop the top and verify it is the matching opener. The string is balanced iff the stack is empty at the end and no mismatch was found. Each character is touched once, so the algorithm is O(n) time and O(n) extra space in the worst case (all openers).",
+    "tags": ["stacks"]
+  },
+  {
+    "id": "T3-Q1",
+    "topic_id": 3,
+    "topic_name": "Queues",
+    "priority": "high",
+    "question": "How does a queue differ from a stack, and why is the FIFO ordering the natural choice for breadth-first search?",
+    "canonical_answer": "A queue removes elements in the order they were inserted — First In, First Out — whereas a stack uses LIFO. In BFS we want to visit all nodes at distance d before any node at distance d+1; enqueueing newly discovered neighbours and dequeueing the next node to expand preserves exactly that level-by-level order.",
+    "tags": ["queues"]
+  },
+  {
+    "id": "T3-Q2",
+    "topic_id": 3,
+    "topic_name": "Queues",
+    "priority": "normal",
+    "question": "What problem does a circular array-backed queue solve compared to a naive array implementation that always inserts at one end and removes from the other?",
+    "canonical_answer": "In a naive array queue, repeated dequeues from the front leave unused slots at the start of the array; the queue 'walks' forward until it hits the end and you have to shift everything (O(n)) or refuse new inserts. A circular buffer keeps two indices (head, tail) modulo the capacity, so dequeued slots are reused — push and pop stay O(1) regardless of how many operations have happened.",
+    "tags": ["queues"]
+  },
+  {
+    "id": "T4-Q1",
+    "topic_id": 4,
+    "topic_name": "Linked lists",
+    "priority": "high",
+    "question": "What are the trade-offs between an array and a singly linked list for a sequence of n elements? Consider random access, insertion at the head, and memory overhead.",
+    "canonical_answer": "Arrays give O(1) random access by index but O(n) insertion or deletion in the middle and at the head. A singly linked list gives O(1) head insertion and deletion, but random access is O(n) because you must walk pointers. Linked lists also pay a constant per-node memory overhead for the next pointer and have worse cache locality than the contiguous array.",
+    "tags": ["linked-lists"]
+  },
+  {
+    "id": "T4-Q2",
+    "topic_id": 4,
+    "topic_name": "Linked lists",
+    "priority": "normal",
+    "question": "Describe the two-pointer (Floyd's tortoise-and-hare) technique for detecting a cycle in a singly linked list. Why does it work and what is its time/space complexity?",
+    "canonical_answer": "Advance one pointer one node at a time and a second pointer two nodes at a time. If the list has no cycle, the fast pointer hits null. If there is a cycle, the fast pointer eventually 'laps' the slow pointer inside the cycle and they meet — because the gap between them shrinks by one per step modulo the cycle length. Time O(n), extra space O(1).",
+    "tags": ["linked-lists"]
+  },
+  {
+    "id": "T5-Q1",
+    "topic_id": 5,
+    "topic_name": "Trees",
+    "priority": "high",
+    "question": "Define a binary search tree (BST) and explain why search, insert, and delete are O(log n) on a balanced BST but degrade to O(n) on a pathological one.",
+    "canonical_answer": "A BST is a binary tree where for every node, all keys in the left subtree are less and all keys in the right subtree are greater. Each comparison rules out an entire subtree, so on a balanced BST the height is O(log n) and the three operations all walk one root-to-leaf path. If insertions arrive already sorted, the tree degenerates into a chain of height n, so every operation walks the entire chain — O(n).",
+    "tags": ["trees"]
+  },
+  {
+    "id": "T5-Q2",
+    "topic_id": 5,
+    "topic_name": "Trees",
+    "priority": "normal",
+    "question": "Compare pre-order, in-order, and post-order traversals of a binary tree. Which traversal of a BST yields the keys in sorted order, and why?",
+    "canonical_answer": "Pre-order visits node, then left, then right. In-order visits left, then node, then right. Post-order visits left, then right, then node. On a BST, in-order traversal yields keys in sorted order because the recursion visits everything smaller than the current node before the node itself, and everything larger after — by the BST invariant.",
+    "tags": ["trees"]
+  },
+  {
+    "id": "T6-Q1",
+    "topic_id": 6,
+    "topic_name": "Graphs",
+    "priority": "high",
+    "question": "Contrast adjacency list and adjacency matrix representations of a graph. Which is more space-efficient on a sparse graph, and which makes 'is there an edge u-v?' fastest?",
+    "canonical_answer": "An adjacency matrix uses an n-by-n boolean (or weight) array — O(n^2) space — and answers 'is there an edge u-v?' in O(1). An adjacency list stores, for each vertex, a list of its neighbours — O(n + m) space, where m is the number of edges. For sparse graphs (m << n^2) the list wins on space, but the edge-existence query becomes O(deg(u)) instead of O(1).",
+    "tags": ["graphs"]
+  },
+  {
+    "id": "T6-Q2",
+    "topic_id": 6,
+    "topic_name": "Graphs",
+    "priority": "high",
+    "question": "Outline Dijkstra's shortest-path algorithm and explain why it requires non-negative edge weights to be correct.",
+    "canonical_answer": "Dijkstra keeps a tentative distance for every vertex, repeatedly extracts the unvisited vertex with the smallest distance, and relaxes its outgoing edges. Once a vertex is extracted, its distance is final. The correctness argument relies on the invariant that no future path through later-extracted vertices can be shorter — which only holds when edge weights are non-negative. A negative edge can make a longer-looking path actually shorter, breaking the invariant and producing wrong results. With negative weights, use Bellman-Ford.",
+    "tags": ["graphs"]
+  },
+  {
+    "id": "T7-Q1",
+    "topic_id": 7,
+    "topic_name": "Sorting algorithms",
+    "priority": "high",
+    "question": "Why is merge sort O(n log n) in the worst case while quicksort is O(n^2) in the worst case despite both being divide-and-conquer? When would you still pick quicksort in practice?",
+    "canonical_answer": "Merge sort always splits the input exactly in half regardless of contents, so the recursion tree has depth log n and each level does O(n) merging — O(n log n) guaranteed. Quicksort's split depends on the chosen pivot; a bad pivot (e.g. always the smallest element on already-sorted data) produces a one-sided split and an O(n^2) recursion. In practice quicksort is often faster because it sorts in place with excellent cache behaviour and few branches; randomised pivot selection makes the bad case astronomically unlikely.",
+    "tags": ["sorting"]
+  },
+  {
+    "id": "T7-Q2",
+    "topic_id": 7,
+    "topic_name": "Sorting algorithms",
+    "priority": "normal",
+    "question": "What does it mean for a sorting algorithm to be 'stable', and why does stability matter when sorting by a secondary key?",
+    "canonical_answer": "A sort is stable when records that compare equal on the sort key keep their relative input order in the output. Stability matters when you sort by multiple keys: if you first sort by minor key, then by major key with a stable sort, the result is sorted by major-then-minor, because the stable pass preserves the minor-key ordering inside each major-key bucket. Unstable sorts (e.g. plain quicksort, heapsort) lose this and need an explicit tiebreaker.",
+    "tags": ["sorting"]
+  },
+  {
+    "id": "T8-Q1",
+    "topic_id": 8,
+    "topic_name": "Searching algorithms",
+    "priority": "high",
+    "question": "Why is binary search O(log n) and what precondition must the input satisfy for the algorithm to be correct?",
+    "canonical_answer": "Binary search compares the target to the middle element and discards half of the remaining range each iteration. After k iterations only n/2^k candidates remain, so the algorithm terminates in O(log n) steps. The precondition is that the input is sorted on the comparison key; without that ordering, halving the search range is no longer guaranteed to keep the target on the surviving side.",
+    "tags": ["searching"]
+  },
+  {
+    "id": "T8-Q2",
+    "topic_id": 8,
+    "topic_name": "Searching algorithms",
+    "priority": "normal",
+    "question": "Compare linear search and hash-table lookup for membership testing. Under what conditions does the hash table fall back to O(n)?",
+    "canonical_answer": "Linear search walks the input until it finds the target — O(n) worst and average case, O(1) extra space. A hash table computes a hash of the key and indexes into a bucket array, giving O(1) average lookup. The fallback to O(n) happens when many keys hash to the same bucket (adversarial inputs, a weak hash function, or excessive load factor), so every lookup degenerates into walking a single long collision chain.",
+    "tags": ["searching"]
+  },
+  {
+    "id": "T9-Q1",
+    "topic_id": 9,
+    "topic_name": "Recursion",
+    "priority": "high",
+    "question": "What are the two ingredients every correct recursive function must have, and what concretely goes wrong when one of them is missing?",
+    "canonical_answer": "A recursive function needs (1) a base case that returns a result without recursing, and (2) a recursive step that makes a smaller, well-defined subproblem and combines its result. Missing the base case produces infinite recursion that overflows the call stack. Missing 'strictly smaller subproblem' (e.g. recursing on the same input) also produces non-termination — the base case is never reached.",
+    "tags": ["recursion"]
+  },
+  {
+    "id": "T9-Q2",
+    "topic_id": 9,
+    "topic_name": "Recursion",
+    "priority": "normal",
+    "question": "Why can a naive recursive implementation of the n-th Fibonacci number be exponential, and how does memoization fix it?",
+    "canonical_answer": "fib(n) calls fib(n-1) and fib(n-2), each of which redundantly recomputes the same smaller fib values; the call tree branches out in a shape that roughly doubles at each level, giving O(phi^n) time. Memoization caches the result of fib(k) the first time it is computed and returns the cached value on subsequent calls, so each of the n distinct subproblems is solved exactly once — O(n) time and O(n) extra space.",
+    "tags": ["recursion"]
+  },
+  {
+    "id": "T10-Q1",
+    "topic_id": 10,
+    "topic_name": "Big-O complexity",
+    "priority": "high",
+    "question": "What does it mean to say an algorithm runs in O(n log n) time? Be precise about what O(...) describes and what it deliberately hides.",
+    "canonical_answer": "O(n log n) is an asymptotic upper bound on running time: there exist constants c > 0 and n0 such that for every input of size n >= n0, the algorithm takes at most c * n * log(n) operations. O(...) describes growth rate as n -> infinity. It deliberately hides constant factors, lower-order terms, and the base of the logarithm. Two O(n log n) algorithms can differ by 100x on real data without contradicting their asymptotic class.",
+    "tags": ["big-o"]
+  },
+  {
+    "id": "T10-Q2",
+    "topic_id": 10,
+    "topic_name": "Big-O complexity",
+    "priority": "normal",
+    "question": "Distinguish best-case, average-case, and worst-case complexity. Give one example where the worst case is much worse than the average case and explain why a programmer might still care.",
+    "canonical_answer": "Best case is the smallest running time on any input of size n; worst case is the largest; average case is the expectation over some assumed input distribution. Quicksort is O(n log n) on random data on average but O(n^2) on already-sorted input with a fixed pivot. Programmers care about the worst case when adversarial or pathological inputs are possible (untrusted input, real-time deadlines), because expected-case performance gives no guarantee for any particular run.",
+    "tags": ["big-o"]
+  }
+]
